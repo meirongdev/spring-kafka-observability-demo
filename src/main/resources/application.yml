@@ -22,6 +22,7 @@ spring:
         spring.deserializer.value.delegate.class: io.confluent.kafka.serializers.json.KafkaJsonSchemaDeserializer
     listener:
       observation-enabled: true
+      ack-mode: MANUAL
 
 management:
   endpoints:
