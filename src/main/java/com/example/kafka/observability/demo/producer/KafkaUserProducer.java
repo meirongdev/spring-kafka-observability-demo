@@ -3,10 +3,9 @@ package com.example.kafka.observability.demo.producer;
 import com.example.kafka.observability.demo.model.UserRecord;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.core.reactive.ReactiveKafkaProducerTemplate;
 import org.springframework.stereotype.Service;
-
-import java.util.concurrent.CompletableFuture;
+import reactor.core.publisher.Mono;
 
 @Service
 public class KafkaUserProducer {
@@ -14,26 +13,20 @@ public class KafkaUserProducer {
     private static final Logger log = LoggerFactory.getLogger(KafkaUserProducer.class);
     private static final String TOPIC = "users";
 
-    private final KafkaTemplate<String, UserRecord> kafkaTemplate;
+    private final ReactiveKafkaProducerTemplate<String, Object> kafkaTemplate;
 
-    public KafkaUserProducer(KafkaTemplate<String, UserRecord> kafkaTemplate) {
+    public KafkaUserProducer(ReactiveKafkaProducerTemplate<String, Object> kafkaTemplate) {
         this.kafkaTemplate = kafkaTemplate;
     }
 
-    public void sendUser(UserRecord user) {
+    public Mono<Void> sendUser(UserRecord user) {
         log.info("Sending user: {}", user);
-        CompletableFuture<Void> future = kafkaTemplate.send(TOPIC, user.id(), user)
-                .thenAccept(result -> {
-                    if (result != null) {
-                        log.info("Successfully sent user to topic {} partition {} at offset {}",
-                                result.getRecordMetadata().topic(),
-                                result.getRecordMetadata().partition(),
-                                result.getRecordMetadata().offset());
-                    }
-                })
-                .exceptionally(ex -> {
-                    log.error("Failed to send user", ex);
-                    return null;
-                });
+        return kafkaTemplate.send(TOPIC, user.id(), user)
+                .doOnSuccess(result -> log.info("Successfully sent user to topic {} partition {} at offset {}",
+                        result.recordMetadata().topic(),
+                        result.recordMetadata().partition(),
+                        result.recordMetadata().offset()))
+                .doOnError(ex -> log.error("Failed to send user", ex))
+                .then();
     }
 }

@@ -33,9 +33,11 @@ public class OrderListener {
     }
 
     @DltHandler
-    public void handleDlt(OrderRecord order, @Header(KafkaHeaders.RECEIVED_TOPIC) String topic) {
+    public void handleDlt(OrderRecord order, @Header(KafkaHeaders.RECEIVED_TOPIC) String topic,
+            Acknowledgment acknowledgment) {
         log.error("DLT Received: Failed to process order {} from topic {}", order, topic);
         // Here you would typically move the message to a quarantine, notify an
         // operator, etc.
+        acknowledgment.acknowledge();
     }
 }

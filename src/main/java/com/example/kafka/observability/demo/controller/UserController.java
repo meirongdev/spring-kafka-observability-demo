@@ -5,6 +5,7 @@ import com.example.kafka.observability.demo.producer.KafkaUserProducer;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import reactor.core.publisher.Mono;
 
 @RestController
 public class UserController {
@@ -18,7 +19,7 @@ public class UserController {
     // curl -X POST http://localhost:8080/users -H "Content-Type: application/json"
     // -d '{"id": "1", "name": "John Doe", "email": "john.doe@example.com"}'
     @PostMapping("/users")
-    public void sendUser(@RequestBody UserRecord user) {
-        producer.sendUser(user);
+    public Mono<Void> sendUser(@RequestBody UserRecord user) {
+        return producer.sendUser(user);
     }
 }

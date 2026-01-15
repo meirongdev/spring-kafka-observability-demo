@@ -5,6 +5,7 @@ import com.example.kafka.observability.demo.producer.KafkaOrderProducer;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import reactor.core.publisher.Mono;
 
 @RestController
 public class OrderController {
@@ -20,7 +21,7 @@ public class OrderController {
     // curl -X POST -H "Content-Type: application/json" -d '{"id":1,"name":"Order
     // 1","sku":"fail"}' http://localhost:8080/orders
     @PostMapping("/orders")
-    public void sendOrder(@RequestBody OrderRecord order) {
-        producer.sendOrder(order);
+    public Mono<Void> sendOrder(@RequestBody OrderRecord order) {
+        return producer.sendOrder(order);
     }
 }
