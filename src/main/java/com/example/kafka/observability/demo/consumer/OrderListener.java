@@ -18,7 +18,7 @@ public class OrderListener {
 
     private static final Logger log = LoggerFactory.getLogger(OrderListener.class);
 
-    @RetryableTopic(attempts = "3", backoff = @Backoff(delay = 1000, multiplier = 2.0), dltStrategy = DltStrategy.FAIL_ON_ERROR)
+    @RetryableTopic(kafkaTemplate = "jsonKafkaTemplate", attempts = "3", backoff = @Backoff(delay = 1000, multiplier = 2.0), dltStrategy = DltStrategy.FAIL_ON_ERROR)
     @KafkaListener(topics = "orders", groupId = "orders-group", properties = "json.value.type=com.example.kafka.observability.demo.model.OrderRecord")
     public void listen(OrderRecord order, Acknowledgment acknowledgment) {
         log.info("Received order: {}", order);

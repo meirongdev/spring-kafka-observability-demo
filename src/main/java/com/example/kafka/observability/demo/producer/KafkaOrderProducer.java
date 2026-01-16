@@ -6,23 +6,21 @@ import org.slf4j.LoggerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
-import java.util.concurrent.CompletableFuture;
-
 @Service
 public class KafkaOrderProducer {
 
     private static final Logger log = LoggerFactory.getLogger(KafkaOrderProducer.class);
     private static final String TOPIC = "orders";
 
-    private final KafkaTemplate<String, OrderRecord> kafkaTemplate;
+    private final KafkaTemplate<String, Object> kafkaTemplate;
 
-    public KafkaOrderProducer(KafkaTemplate<String, OrderRecord> kafkaTemplate) {
+    public KafkaOrderProducer(KafkaTemplate<String, Object> kafkaTemplate) {
         this.kafkaTemplate = kafkaTemplate;
     }
 
     public void sendOrder(OrderRecord order) {
         log.info("Sending order: {}", order);
-        CompletableFuture<Void> future = kafkaTemplate.send(TOPIC, order.id(), order)
+        kafkaTemplate.send(TOPIC, order.id(), order)
                 .thenAccept(result -> {
                     if (result != null) {
                         log.info("Successfully sent message to topic {} partition {} at offset {}",
