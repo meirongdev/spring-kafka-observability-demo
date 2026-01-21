@@ -9,29 +9,33 @@ import org.springframework.stereotype.Service;
 @Service
 public class KafkaOrderProducer {
 
-    private static final Logger log = LoggerFactory.getLogger(KafkaOrderProducer.class);
-    private static final String TOPIC = "orders";
+  private static final Logger log = LoggerFactory.getLogger(KafkaOrderProducer.class);
+  private static final String TOPIC = "orders";
 
-    private final KafkaTemplate<String, Object> kafkaTemplate;
+  private final KafkaTemplate<String, Object> kafkaTemplate;
 
-    public KafkaOrderProducer(KafkaTemplate<String, Object> kafkaTemplate) {
-        this.kafkaTemplate = kafkaTemplate;
-    }
+  public KafkaOrderProducer(KafkaTemplate<String, Object> kafkaTemplate) {
+    this.kafkaTemplate = kafkaTemplate;
+  }
 
-    public void sendOrder(OrderRecord order) {
-        log.info("Sending order: {}", order);
-        kafkaTemplate.send(TOPIC, order.id(), order)
-                .thenAccept(result -> {
-                    if (result != null) {
-                        log.info("Successfully sent message to topic {} partition {} at offset {}",
-                                result.getRecordMetadata().topic(),
-                                result.getRecordMetadata().partition(),
-                                result.getRecordMetadata().offset());
-                    }
-                })
-                .exceptionally(ex -> {
-                    log.error("Failed to send message", ex);
-                    return null;
-                });
-    }
+  public void sendOrder(OrderRecord order) {
+    log.info("Sending order: {}", order);
+    kafkaTemplate
+        .send(TOPIC, order.id(), order)
+        .thenAccept(
+            result -> {
+              if (result != null) {
+                log.info(
+                    "Successfully sent message to topic {} partition {} at offset {}",
+                    result.getRecordMetadata().topic(),
+                    result.getRecordMetadata().partition(),
+                    result.getRecordMetadata().offset());
+              }
+            })
+        .exceptionally(
+            ex -> {
+              log.error("Failed to send message", ex);
+              return null;
+            });
+  }
 }

@@ -7,15 +7,13 @@ Your project has been generated based on the provided specification. Here is how
 First, start the required services (Kafka, Prometheus, Jaeger) using Docker Compose.
 
 ```bash
-docker-compose up -d
+make up
 ```
 
 ### 2. Run the Application
 
-You can run the Spring Boot application using the Maven wrapper. The `--enable-preview` flag is required for Java 25 features.
-
 ```bash
-./mvnw spring-boot:run -Dspring-boot.run.jvmArguments="--enable-preview"
+make run
 ```
 
 ### 3. Verification Checklist
@@ -33,7 +31,9 @@ curl -X POST http://localhost:8080/orders \
 ```
 
 **Verification:**
+
 *   **Console Logs:** You should see logs from both the producer and the consumer indicating successful sending and processing.
+
 *   **Tracing:**
     1.  Open the Jaeger UI at [http://localhost:16686](http://localhost:16686).
     2.  Select the `kafka-observability-demo` service.
@@ -44,6 +44,10 @@ curl -X POST http://localhost:8080/orders \
 1.  Open Prometheus at [http://localhost:9090](http://localhost:9090).
 2.  In the expression bar, enter `spring_kafka_listener_seconds_max`.
 3.  Execute the query. You should see metrics for the `OrderListener`. This confirms that Kafka consumer metrics are being exported correctly.
+
+```text
+spring_kafka_listener_seconds_max{error="none", instance="host.docker.internal:8080", job="spring-app", messaging_kafka_consumer_group="orders-group", messaging_operation="receive", messaging_source_kind="topic", messaging_source_name="orders", messaging_system="kafka", spring_kafka_listener_id="org.springframework.kafka.KafkaListenerEndpointContainer#0-0"}
+```
 
 #### C. Test the Error Handling and DLT Flow
 
@@ -56,6 +60,7 @@ curl -X POST http://localhost:8080/orders \
 ```
 
 **Verification:**
+
 *   **Console Logs:**
     1.  You will see the consumer attempt to process the message and fail.
     2.  You will then see log entries for "Retry 1" and "Retry 2" as Spring Kafka re-delivers the message based on the `@RetryableTopic` configuration.
@@ -66,5 +71,5 @@ curl -X POST http://localhost:8080/orders \
 To stop the application, press `CTRL+C` in the terminal where it's running. To stop the Docker containers, run:
 
 ```bash
-docker-compose down
+make down
 ```
